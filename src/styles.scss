@@ -35,6 +35,44 @@ html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
 * { box-sizing: border-box; }
 
+.pos-app { height: 100vh; }
+.screen-size-notice { display: none; }
+
+@media (width < 1024px) {
+  .pos-app, .cdk-overlay-container { display: none !important; }
+
+  .screen-size-notice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 100vh;
+    padding: 1.5rem;
+    text-align: center;
+    font-size: 1.2rem;
+    color: gray;
+
+    h1, p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+    }
+
+    .screen-size-hint {
+      margin-top: 1rem;
+    }
+
+    mat-icon {
+      width: 4rem;
+      height: 4rem;
+      font-size: 4rem;
+    }
+  }
+}
+
 .customer-search-tooltip {
   @include mat.tooltip-overrides((
     supporting-text-size: 1.25rem,

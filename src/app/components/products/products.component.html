@@ -1,6 +1,6 @@
 <div class="products-container">
   <div class="search-container">
-    <img class="logo" src="assets/logo.png" alt="Logo" [matMenuTriggerFor]="menu" #menuTrigger>
+    <img class="logo" [src]="branchService.$selectedSucursal()?.logo || 'assets/logo.png'" alt="Logo" [matMenuTriggerFor]="menu" #menuTrigger>
     <mat-menu #menu="matMenu">
       <button mat-menu-item (click)="openSearchBranchDialog()">
         <mat-icon>store</mat-icon>

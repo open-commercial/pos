@@ -77,25 +77,6 @@
   </div>
 
   <div class="checkout-total">
-    <mat-form-field appearance="outline" class="payment-method-field" subscriptSizing="dynamic">
-      <mat-label>Tipo de comprobante</mat-label>
-      <mat-select #receiptTypeSelect [value]="$selectedReceiptType()"
-                  (selectionChange)="$selectedReceiptType.set($event.value)"
-                  (keydown)="onReceiptTypeKeyDown($event)" [disabled]="$loading() || orderService.$updatingOrder()">
-        @for (option of $receiptTypes; track option) {
-          <mat-option [value]="option">{{ option }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-    <mat-form-field appearance="outline" class="payment-method-field" subscriptSizing="dynamic">
-      <mat-label>Forma de pago</mat-label>
-      <mat-select #paymentMethodSelect [value]="$selectedPaymentMethod()" (selectionChange)="$selectedPaymentMethod.set($event.value)"
-                  (keydown)="onPaymentMethodKeyDown($event)" [disabled]="$loading() || orderService.$updatingOrder()">
-        @for (option of $paymentMethods(); track option.idFormaDePago) {
-          <mat-option [value]="option">{{ option.nombre }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
     <div class="total-labels">
       <span class="total-label"><b>TOTAL</b></span>
       <span class="total-value">
@@ -127,14 +108,6 @@
         <div>
           <dt>Sucursal</dt>
           <dd>{{ data.branchName }}</dd>
-        </div>
-        <div>
-          <dt>Tipo de comprobante</dt>
-          <dd>{{ data.receiptType }}</dd>
-        </div>
-        <div>
-          <dt>Forma de pago</dt>
-          <dd>{{ data.paymentMethod }}</dd>
         </div>
         <div class="confirmation-total">
           <dt>Total</dt>

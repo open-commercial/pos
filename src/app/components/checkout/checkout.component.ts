@@ -4,8 +4,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatListModule } from '@angular/material/list';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelect, MatSelectModule } from '@angular/material/select';
 import { NotificationService } from 'src/app/services/notification.service';
 import { SearchCustomerDialogComponent } from '../search-customer-dialog/search-customer-dialog.component';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
@@ -20,9 +18,6 @@ import { RenglonPedido } from '../../models/renglon-pedido.model';
 import { NuevoPedido } from '../../models/nuevo-pedido.model';
 import { FocusNavigationService } from '../../services/focus-navigation.service';
 import { TipoDeEnvio } from '../../models/tipo-de-envio';
-import { PaymentMethodService } from '../../services/payment-method.service';
-import { FormaDePago } from '../../models/forma-de-pago.model';
-import { TipoDeComprobante } from '../../models/tipo-de-comprobante';
 import { ProductService } from '../../services/product.service';
 import { catchError, EMPTY, finalize, switchMap } from 'rxjs';
 
@@ -38,18 +33,11 @@ import { catchError, EMPTY, finalize, switchMap } from 'rxjs';
     MatTooltipModule,
     MatListModule,
     MatProgressSpinnerModule,
-    MatFormFieldModule,
-    MatSelectModule,
     MatDialogModule,
     DecimalPipe
   ]
 })
 export class CheckoutComponent implements AfterViewInit {
-
-  readonly $paymentMethods = signal<FormaDePago[]>([]);
-  readonly $selectedPaymentMethod = signal<FormaDePago | null>(null);
-  readonly $receiptTypes = Object.values(TipoDeComprobante);
-  readonly $selectedReceiptType = signal(TipoDeComprobante.TIQUE_PRESUPUESTO);
 
   notificationService = inject(NotificationService);
   orderService = inject(OrderService);
@@ -57,7 +45,6 @@ export class CheckoutComponent implements AfterViewInit {
   customerAccountService = inject(CustomerAccountService);
   branchService = inject(BranchService);
   focusNavigationService = inject(FocusNavigationService);
-  paymentMethodService = inject(PaymentMethodService);
   storageService = inject(LocalStorageUtil);
   readonly dialog = inject(MatDialog);
   $customerName = signal('');
@@ -70,8 +57,6 @@ export class CheckoutComponent implements AfterViewInit {
   @ViewChild('orderConfirmation') orderConfirmation!: TemplateRef<unknown>;
   @ViewChildren('checkoutRow', { read: ElementRef }) checkoutRows!: QueryList<ElementRef<HTMLElement>>;
   @ViewChild('checkoutBtn', { read: ElementRef }) checkoutBtn!: ElementRef<HTMLButtonElement>;
-  @ViewChild('receiptTypeSelect') receiptTypeSelect!: MatSelect;
-  @ViewChild('paymentMethodSelect') paymentMethodSelect!: MatSelect;
 
   constructor() {
     effect(() => {
@@ -99,7 +84,6 @@ export class CheckoutComponent implements AfterViewInit {
     });
 
     this.loadDefaultCustomer();
-    this.loadPaymentMethods();
   }
 
   ngAfterViewInit() {
@@ -120,7 +104,7 @@ export class CheckoutComponent implements AfterViewInit {
   focusCheckoutRow(index: number) {
     const rows = this.checkoutRows?.toArray() ?? [];
     if (rows.length === 0) {
-      this.receiptTypeSelect?.focus();
+      this.focusNavigationService.requestSearchInputFocus();
       return;
     }
     rows[Math.min(index, rows.length - 1)]?.nativeElement.focus();
@@ -134,16 +118,6 @@ export class CheckoutComponent implements AfterViewInit {
       target?.nativeElement.focus();
     } else if (event.key === 'Tab' && !event.shiftKey) {
       event.preventDefault();
-      setTimeout(() => this.receiptTypeSelect?.focus(), 0);
-    } else if (event.key === 'Tab' && event.shiftKey) {
-      event.preventDefault();
-      this.focusNavigationService.requestQtyInputFocus();
-    }
-  }
-
-  onPaymentMethodKeyDown(event: KeyboardEvent) {
-    if (event.key === 'Tab' && !event.shiftKey) {
-      event.preventDefault();
       if (this.checkoutBtn.nativeElement.disabled) {
         this.focusNavigationService.requestSearchInputFocus();
       } else {
@@ -151,29 +125,20 @@ export class CheckoutComponent implements AfterViewInit {
       }
     } else if (event.key === 'Tab' && event.shiftKey) {
       event.preventDefault();
-      this.receiptTypeSelect?.focus();
-    }
-  }
-
-  onReceiptTypeKeyDown(event: KeyboardEvent) {
-    if (event.key === 'Tab' && !event.shiftKey) {
-      event.preventDefault();
-      this.paymentMethodSelect?.focus();
-    } else if (event.key === 'Tab' && event.shiftKey) {
-      event.preventDefault();
-      const rows = this.checkoutRows.toArray();
-      if (rows.length > 0) {
-        this.focusCheckoutRow(0);
-      } else {
-        this.focusNavigationService.requestQtyInputFocus();
-      }
+      this.focusNavigationService.requestQtyInputFocus();
     }
   }
 
   onCheckoutBtnKeyDown(event: KeyboardEvent) {
-    if (event.key === 'Tab' && event.shiftKey) {
+    if (event.key === 'Tab') {
       event.preventDefault();
-      this.paymentMethodSelect?.focus();
+      if (!event.shiftKey) {
+        this.focusNavigationService.requestSearchInputFocus();
+      } else if (this.checkoutRows.length > 0) {
+        this.focusCheckoutRow(0);
+      } else {
+        this.focusNavigationService.requestQtyInputFocus();
+      }
     }
   }
 
@@ -196,24 +161,6 @@ export class CheckoutComponent implements AfterViewInit {
         this.$customerError.set(true);
       }
     });
-  }
-
-  loadPaymentMethods() {
-    this.paymentMethodService.getPaymentMethods().subscribe({
-      next: (paymentMethods) => {
-        this.$paymentMethods.set(paymentMethods);
-        this.selectDefaultPaymentMethod();
-      },
-      error: () => {
-        this.notificationService.openSnackBar('❌ No se pudo cargar la lista de formas de pago', '', 5000);
-      }
-    });
-  }
-
-  selectDefaultPaymentMethod() {
-    const paymentMethods = this.$paymentMethods();
-    const defaultPaymentMethod = paymentMethods.find(pm => pm.predeterminado) ?? paymentMethods[0] ?? null;
-    this.$selectedPaymentMethod.set(defaultPaymentMethod);
   }
 
   total(): number {
@@ -276,20 +223,12 @@ export class CheckoutComponent implements AfterViewInit {
       return;
     }
 
-    const selectedPaymentMethod = this.$selectedPaymentMethod();
-    if (!selectedPaymentMethod) {
-      this.notificationService.openSnackBar('❌ Debe seleccionar una forma de pago', '', 5000);
-      return;
-    }
-
     const nuevoPedido: NuevoPedido = {
       idSucursal: selectedSucursal.idSucursal,
       observaciones: currentOrder.observaciones ?? '',
       idCliente,
       tipoDeEnvio: currentOrder.tipoDeEnvio ?? TipoDeEnvio.RETIRO_EN_SUCURSAL,
       renglones: currentOrder.renglones ?? [],
-      idsFormaDePago: [selectedPaymentMethod.idFormaDePago],
-      montos: [this.total()],
       recargoPorcentaje: currentOrder.recargoPorcentaje ?? 0,
       descuentoPorcentaje: currentOrder.descuentoPorcentaje ?? 0
     };
@@ -298,8 +237,6 @@ export class CheckoutComponent implements AfterViewInit {
     const dialogRef = this.dialog.open<unknown, {
       customerName: string;
       branchName: string;
-      receiptType: TipoDeComprobante;
-      paymentMethod: string;
       total: number;
     }, boolean>(
       this.orderConfirmation,
@@ -311,9 +248,7 @@ export class CheckoutComponent implements AfterViewInit {
         data: {
           customerName: this.$customerName(),
           branchName: selectedSucursal.nombre,
-          receiptType: this.$selectedReceiptType(),
-          paymentMethod: selectedPaymentMethod.nombre,
-          total: nuevoPedido.montos[0]
+          total: this.total()
         }
       }
     );
@@ -350,8 +285,6 @@ export class CheckoutComponent implements AfterViewInit {
     ).subscribe({
       next: () => {
         this.orderService.setOrderLines([]);
-        this.selectDefaultPaymentMethod();
-        this.$selectedReceiptType.set(TipoDeComprobante.TIQUE_PRESUPUESTO);
       },
       error: () => {
         this.notificationService.openSnackBar('❌ No se pudo guardar el pedido. Intente nuevamente', '', 5000);
