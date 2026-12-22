@@ -18,7 +18,10 @@
       "sourceRoot": "src",
       "prefix": "app",
       "i18n": {
-        "sourceLocale":"es-AR"
+        "sourceLocale": {
+          "code": "es-AR",
+          "subPath": ""
+        }
       },
       "architect": {
         "build": {
