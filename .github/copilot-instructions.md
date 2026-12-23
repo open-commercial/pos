@@ -5,7 +5,7 @@
 - Install dependencies: `npm install`
 - Run the local Angular dev server: `npm run start`
 - Build the app: `npm run build`
-- The CI workflow does the same with `npm install` followed by `npm run build` after setting `ENV_NAME=production`.
+- The CI workflow does the same with `npm install` followed by `npm run build`.
 - There is no dedicated lint script in `package.json`, and `angular.json` does not define a `test` target. There are no `*.spec.ts` files in the project, so build validation is the baseline verification path unless a test runner is added later.
 - For a single “test-like” check in the current repo, use the Angular build command above; there is no single-test command configured today.
 
@@ -25,7 +25,6 @@
 - The business domain is Spanish/Argentine POS terminology (`producto`, `pedido`, `sucursal`, `cuenta corriente`, `usuario`, etc.), so model/API field names and user-facing strings generally follow that domain language. However, local variable, property, and method names in TypeScript code should be in English, not Spanish.
 - Feature work is organized by screen and service responsibility rather than by NgModules; there is no module-per-feature layout in this repo.
 - Changes that touch auth, order flows, product data, or customer branch state should be checked against both the relevant service and the matching model contract, because the frontend relies on a backend API with typed DTOs.
-- `ENV_NAME` is required by the build script; builds should be run with it set in the shell when using the project script, especially in CI and production-like configurations.
 
 ## Project context
 

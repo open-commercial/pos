@@ -6,7 +6,7 @@
     "node": "22.12.0"
   },
   "scripts": {
-    "build": "ng build --configuration ${ENV_NAME}",
+    "build": "ng build",
     "start": "ng serve"
   },
   "dependencies": {
